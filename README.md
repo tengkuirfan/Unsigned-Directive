@@ -1,7 +1,8 @@
 # Unsigned Directive
 
-A story mod for [shapez 2](https://store.steampowered.com/app/2162800/shapez_2__Factory/): a harder
-take on the Hexagonal scenario about the darkest secrets of Vortex Limited.
+No secrets are kept forever...
+
+[A scenario mod](https://steamcommunity.com/sharedfiles/filedetails/?id=3802540312) for Shapez 2 by NLuziaf
 
 ## Layout
 
@@ -66,8 +67,3 @@ with the helper, and `Track` the owner so it gets destroyed on quit (see `Badge/
 
 **Translation markup.** Only whitelisted tags parse (`<b>`, `<info>`, `<gl>`, `<gll>`,
 `<link>`, `<hotkey>`, `<unit>`, `<icon>`, ...). An unknown tag aborts mod loading.
-
-## Credits
-
-Project structure and code style follow [Zackbot2/Shapez-Mods](https://github.com/Zackbot2/Shapez-Mods).
-Codex injection is done with [CustomGameDataLoader](https://github.com/BedrockComparator/shapez2mod-CustomGameDataLoader).
