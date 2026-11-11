@@ -1,0 +1,27 @@
+# Let git decide what is text, and store text with LF in the repository.
+# Windows checkouts still get CRLF in the working tree.
+* text=auto
+
+# ---------------------------------------------------------------------------
+# Text formats
+# ---------------------------------------------------------------------------
+*.cs        text diff=csharp
+*.json      text
+*.md        text
+*.gitignore text
+
+# MSBuild and solution files are Windows-native tooling; keep CRLF on disk.
+*.sln       text eol=crlf
+*.csproj    text eol=crlf
+*.props     text eol=crlf
+*.targets   text eol=crlf
+*.editorconfig text
+
+# ---------------------------------------------------------------------------
+# Binary - never diff, never line-ending-convert
+# ---------------------------------------------------------------------------
+*.png       binary
+*.jpg       binary
+*.dll       binary
+*.pdb       binary
+*.zip       binary

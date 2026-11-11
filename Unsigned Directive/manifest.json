@@ -1,0 +1,30 @@
+{
+  "Version": "0.2.0",
+  "Title": "Unsigned Directive",
+  "Description": "The Vortex has finished learning from you. It writes the requirements now.",
+  "Author": "NLuziaf",
+  "AffectsSaveGames": false,
+  "DisablesAchievements": false,
+  "GameVersionSupportRange": ">=1.0.0",
+  "Assemblies": [
+    "UnsignedDirective.dll"
+  ],
+  "Dependencies": [
+    {
+      "ModId": "steam:3736810197",
+      "ModTitle": "Custom GameData Loader",
+      "Version": ">=1.2.0"
+    },
+    {
+      "ModId": "steam:3542712030",
+      "ModTitle": "MonoMod.RuntimeDetour",
+      "Version": ">=25.2.3"
+    },
+    {
+      "ModId": "steam:3542611357",
+      "ModTitle": "Shapez Shifter",
+      "Version": ">=1.0.0"
+    }
+  ],
+  "Conflicts": []
+}

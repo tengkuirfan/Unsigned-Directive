@@ -1,0 +1,13 @@
+{
+  "Version": "1",
+  "UniqueId": "unsigned-directive-preset",
+  "Title": "@scenario-preset.unsigned-directive.title",
+  "Description": "@scenario-preset.unsigned-directive.description",
+  "Parameters": {
+    "ScenarioId": "unsigned-directive",
+    "MapGenerationParameters": "#include:Scenarios/Converter/Hard/ConverterHardMapGenerationParameters",
+    "GameRuleParameters": {
+      "RuleIds": []
+    }
+  }
+}

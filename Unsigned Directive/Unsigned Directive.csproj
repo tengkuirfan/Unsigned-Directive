@@ -1,0 +1,162 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<!--Mod name. Also the assembly name and the mods\ folder name; manifest.json and
+	    Utils/ModFiles.cs depend on it, so change all three together.-->
+	<PropertyGroup>
+		<ModName>UnsignedDirective</ModName>
+	</PropertyGroup>
+
+	<!--Project specifications-->
+	<PropertyGroup>
+		<TargetFramework>netstandard2.1</TargetFramework>
+		<AssemblyName>$(ModName)</AssemblyName>
+		<RootNamespace>$(ModName)</RootNamespace>
+		<LangVersion>9</LangVersion>
+		<Nullable>enable</Nullable>
+	</PropertyGroup>
+
+	<!--Build specifications. Output goes straight into the game's mods folder.
+	    SPZ2_PATH / SPZ2_PERSISTENT / SPZ2_SHIFTER are set by launching the game once with the
+	    "set-modding-env-vars" argument (two dashes in front). Directory.Build.props fills them
+	    in when Rider did not inherit them.-->
+	<PropertyGroup>
+		<OutputPath>$(SPZ2_PERSISTENT)\mods\$(ModName)</OutputPath>
+		<AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+	</PropertyGroup>
+
+	<!--Data files, shipped next to the DLL-->
+	<ItemGroup>
+		<None Update="manifest.json" CopyToOutputDirectory="PreserveNewest" />
+		<None Update="translations.json" CopyToOutputDirectory="PreserveNewest" />
+		<None Update="scenarios\**\*.json" CopyToOutputDirectory="PreserveNewest" />
+		<None Update="scenario-presets\**\*.json" CopyToOutputDirectory="PreserveNewest" />
+		<None Update="images\**\*.png" CopyToOutputDirectory="PreserveNewest" />
+	</ItemGroup>
+
+	<!--Dependency locations. First match wins:
+	      1. -p:CustomGameDataLoaderPath=... / -p:SPZ2_MONODETOUR=... on the command line
+	      2. CGDL only: a locally built copy in the mods folder
+	      3. the Steam Workshop subscription, via the library Directory.Build.props found,
+	         or by walking up from SPZ2_PATH-->
+	<PropertyGroup>
+		<_CgdlWorkshop>workshop\content\2162800\3736810197\CustomGameDataLoader.dll</_CgdlWorkshop>
+		<CustomGameDataLoaderPath Condition="'$(CustomGameDataLoaderPath)' == '' And Exists('$(SPZ2_PERSISTENT)\mods\CustomGameDataLoader\CustomGameDataLoader.dll')">$(SPZ2_PERSISTENT)\mods\CustomGameDataLoader\CustomGameDataLoader.dll</CustomGameDataLoaderPath>
+		<CustomGameDataLoaderPath Condition="'$(CustomGameDataLoaderPath)' == '' And '$(_SteamApps)' != '' And Exists('$(_SteamApps)\$(_CgdlWorkshop)')">$(_SteamApps)\$(_CgdlWorkshop)</CustomGameDataLoaderPath>
+		<CustomGameDataLoaderPath Condition="'$(CustomGameDataLoaderPath)' == '' And '$(SPZ2_PATH)' != ''">$([System.IO.Path]::GetFullPath('$(SPZ2_PATH)\..\..\..\..\$(_CgdlWorkshop)'))</CustomGameDataLoaderPath>
+
+		<_MonoModWorkshop>workshop\content\2162800\3542712030\MonoMod.RuntimeDetour.dll</_MonoModWorkshop>
+		<SPZ2_MONODETOUR Condition="'$(SPZ2_MONODETOUR)' == '' And '$(SPZ2_PATH)' != ''">$([System.IO.Path]::GetFullPath('$(SPZ2_PATH)\..\..\..\..\$(_MonoModWorkshop)'))</SPZ2_MONODETOUR>
+		<_MonoModDir>$([System.IO.Path]::GetDirectoryName('$(SPZ2_MONODETOUR)'))</_MonoModDir>
+	</PropertyGroup>
+
+	<!--Fails early with a readable message instead of hundreds of unresolved-reference errors-->
+	<Target Name="CheckModdingEnvironment" BeforeTargets="BeforeBuild">
+		<Message Importance="high" Text="  SPZ2_PATH       = $(SPZ2_PATH)" />
+		<Message Importance="high" Text="  SPZ2_PERSISTENT = $(SPZ2_PERSISTENT)" />
+		<Message Importance="high" Text="  CGDL            = $(CustomGameDataLoaderPath)" />
+		<Message Importance="high" Text="  MonoMod         = $(SPZ2_MONODETOUR)" />
+
+		<Error Condition="'$(SPZ2_PATH)' == ''"
+		       Text="SPZ2_PATH is not set and shapez 2 was not found in any known Steam library. Set the variable (see README.md) or add your Steam library to the _SteamApps probe list in Directory.Build.props." />
+		<Error Condition="'$(SPZ2_PATH)' != '' And !Exists('$(SPZ2_PATH)\SPZGameAssembly.dll')"
+		       Text="SPZ2_PATH is '$(SPZ2_PATH)' but SPZGameAssembly.dll is not in it. Point it at 'shapez 2_Data\Managed', not the game root." />
+		<Error Condition="'$(SPZ2_PERSISTENT)' == ''"
+		       Text="SPZ2_PERSISTENT is not set and the default persistentDataPath was not found. It should be the folder containing 'mods', normally %USERPROFILE%\AppData\LocalLow\tobspr Games\shapez 2." />
+		<Error Condition="!Exists('$(CustomGameDataLoaderPath)')"
+		       Text="CustomGameDataLoader.dll not found at '$(CustomGameDataLoaderPath)'. Subscribe to Custom GameData Loader (steam:3736810197), or pass -p:CustomGameDataLoaderPath=C:\path\to\CustomGameDataLoader.dll" />
+		<Error Condition="!Exists('$(SPZ2_MONODETOUR)')"
+		       Text="MonoMod.RuntimeDetour.dll not found at '$(SPZ2_MONODETOUR)'. Subscribe to MonoMod.RuntimeDetour (steam:3542712030), or set SPZ2_MONODETOUR." />
+	</Target>
+
+	<ItemGroup>
+		<!--Mod assemblies. Private=False everywhere: the game already loads all of these, so
+		    nothing but our own DLL ends up in the mod folder.-->
+		<Reference Include="CustomGameDataLoader">
+			<HintPath>$(CustomGameDataLoaderPath)</HintPath>
+			<Private>False</Private>
+		</Reference>
+		<Reference Include="MonoMod.RuntimeDetour">
+			<HintPath>$(SPZ2_MONODETOUR)</HintPath>
+			<Private>False</Private>
+		</Reference>
+		<!--Only so the compiler can resolve Hook's constructor overloads-->
+		<Reference Include="MonoMod.Core">
+			<HintPath>$(_MonoModDir)\MonoMod.Core.dll</HintPath>
+			<Private>False</Private>
+		</Reference>
+		<Reference Include="MonoMod.Utils">
+			<HintPath>$(_MonoModDir)\MonoMod.Utils.dll</HintPath>
+			<Private>False</Private>
+		</Reference>
+
+		<!--Game assemblies-->
+		<Reference Include="SPZGameAssembly">
+			<HintPath>$(SPZ2_PATH)\SPZGameAssembly.dll</HintPath>
+			<Private>False</Private>
+		</Reference>
+		<Reference Include="Game.Core">
+			<HintPath>$(SPZ2_PATH)\Game.Core.dll</HintPath>
+			<Private>False</Private>
+		</Reference>
+		<Reference Include="Game.Core.Modding">
+			<HintPath>$(SPZ2_PATH)\Game.Core.Modding.dll</HintPath>
+			<Private>False</Private>
+		</Reference>
+		<!--ShapeId, ShapeDefinition, shape operations (stack / push pin / crystallize)-->
+		<Reference Include="Game.Content.Features">
+			<HintPath>$(SPZ2_PATH)\Game.Content.Features.dll</HintPath>
+			<Private>False</Private>
+		</Reference>
+		<Reference Include="Game.Core.Content">
+			<HintPath>$(SPZ2_PATH)\Game.Core.Content.dll</HintPath>
+			<Private>False</Private>
+		</Reference>
+		<!--HUD / Tutorial / Orchestration / UniTask: not used directly. Carried over from the
+		    previous project, most likely needed because CustomGameDataLoader's public API
+		    mentions types from them. Safe to try removing one at a time.-->
+		<Reference Include="Game.Core.HUD">
+			<HintPath>$(SPZ2_PATH)\Game.Core.HUD.dll</HintPath>
+			<Private>False</Private>
+		</Reference>
+		<Reference Include="Game.Tutorial">
+			<HintPath>$(SPZ2_PATH)\Game.Tutorial.dll</HintPath>
+			<Private>False</Private>
+		</Reference>
+		<Reference Include="Game.Orchestration">
+			<HintPath>$(SPZ2_PATH)\Game.Orchestration.dll</HintPath>
+			<Private>False</Private>
+		</Reference>
+		<Reference Include="UniTask">
+			<HintPath>$(SPZ2_PATH)\UniTask.dll</HintPath>
+			<Private>False</Private>
+		</Reference>
+
+		<!--Engine assemblies-->
+		<Reference Include="Core">
+			<HintPath>$(SPZ2_PATH)\Core.dll</HintPath>
+			<Private>False</Private>
+		</Reference>
+		<Reference Include="Core.Localization">
+			<HintPath>$(SPZ2_PATH)\Core.Localization.dll</HintPath>
+			<Private>False</Private>
+		</Reference>
+		<Reference Include="Unity.Core">
+			<HintPath>$(SPZ2_PATH)\Unity.Core.dll</HintPath>
+			<Private>False</Private>
+		</Reference>
+		<Reference Include="Unity.Mathematics">
+			<HintPath>$(SPZ2_PATH)\Unity.Mathematics.dll</HintPath>
+			<Private>False</Private>
+		</Reference>
+		<Reference Include="UnityEngine.CoreModule">
+			<HintPath>$(SPZ2_PATH)\UnityEngine.CoreModule.dll</HintPath>
+			<Private>False</Private>
+		</Reference>
+		<!--Texture2D.LoadImage, for decoding PNGs at startup-->
+		<Reference Include="UnityEngine.ImageConversionModule">
+			<HintPath>$(SPZ2_PATH)\UnityEngine.ImageConversionModule.dll</HintPath>
+			<Private>False</Private>
+		</Reference>
+	</ItemGroup>
+
+</Project>

@@ -1,0 +1,39 @@
+<Project>
+
+    <!--
+      Fallback paths for the shapez 2 modding environment.
+
+      MSBuild imports this file automatically before every .csproj below this folder, so the
+      properties here are visible to every HintPath in the project.
+
+      Every property is conditional on being empty, so a real environment variable ALWAYS wins.
+      This file only fills the gaps when Rider did not inherit the environment, which happens
+      whenever the IDE was started before the variables were set.
+    -->
+
+    <PropertyGroup Label="Locate the Steam library holding shapez 2">
+        <_Spz2Probe>common\shapez 2\shapez 2_Data\Managed</_Spz2Probe>
+
+        <_SteamApps Condition="'$(_SteamApps)' == '' And Exists('C:\Program Files (x86)\Steam\steamapps\$(_Spz2Probe)')">C:\Program Files (x86)\Steam\steamapps</_SteamApps>
+        <_SteamApps Condition="'$(_SteamApps)' == '' And Exists('C:\Program Files\Steam\steamapps\$(_Spz2Probe)')">C:\Program Files\Steam\steamapps</_SteamApps>
+        <_SteamApps Condition="'$(_SteamApps)' == '' And Exists('C:\SteamLibrary\steamapps\$(_Spz2Probe)')">C:\SteamLibrary\steamapps</_SteamApps>
+        <_SteamApps Condition="'$(_SteamApps)' == '' And Exists('D:\SteamLibrary\steamapps\$(_Spz2Probe)')">D:\SteamLibrary\steamapps</_SteamApps>
+        <_SteamApps Condition="'$(_SteamApps)' == '' And Exists('D:\Steam\steamapps\$(_Spz2Probe)')">D:\Steam\steamapps</_SteamApps>
+        <_SteamApps Condition="'$(_SteamApps)' == '' And Exists('E:\SteamLibrary\steamapps\$(_Spz2Probe)')">E:\SteamLibrary\steamapps</_SteamApps>
+    </PropertyGroup>
+
+    <PropertyGroup Label="shapez 2 modding paths (environment variables take precedence)">
+        <!-- Game managed assemblies -->
+        <SPZ2_PATH Condition="'$(SPZ2_PATH)' == '' And '$(_SteamApps)' != ''">$(_SteamApps)\$(_Spz2Probe)</SPZ2_PATH>
+
+        <!-- Unity persistentDataPath - where the mods folder lives -->
+        <SPZ2_PERSISTENT Condition="'$(SPZ2_PERSISTENT)' == '' And Exists('$(USERPROFILE)\AppData\LocalLow\tobspr Games\shapez 2')">$(USERPROFILE)\AppData\LocalLow\tobspr Games\shapez 2</SPZ2_PERSISTENT>
+
+        <!-- Workshop mod 3542611357 - Shapez Shifter, tobspr's extended modding API -->
+        <SPZ2_SHIFTER Condition="'$(SPZ2_SHIFTER)' == '' And '$(_SteamApps)' != ''">$(_SteamApps)\workshop\content\2162800\3542611357\ShapezShifter.dll</SPZ2_SHIFTER>
+
+        <!-- Workshop mod 3542712030 - MonoMod.RuntimeDetour, used for the random goal hook -->
+        <SPZ2_MONODETOUR Condition="'$(SPZ2_MONODETOUR)' == '' And '$(_SteamApps)' != ''">$(_SteamApps)\workshop\content\2162800\3542712030\MonoMod.RuntimeDetour.dll</SPZ2_MONODETOUR>
+    </PropertyGroup>
+
+</Project>
