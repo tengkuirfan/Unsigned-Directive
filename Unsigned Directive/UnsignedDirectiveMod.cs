@@ -9,30 +9,24 @@ using ILogger = Core.Logging.ILogger;
 
 namespace UnsignedDirective
 {
-    /// <summary>
     /// Entry point for Unsigned Directive.
-    /// </summary>
-    /// <remarks>
+    ///
     /// The scenario itself (scenarios/unsigned-directive.json) is pure data. This assembly adds
     /// what data alone can't:
-    /// <list type="bullet">
-    /// <item><see cref="CodexEntries"/>: new Vortex LTD codex pages, injected into GameData through
-    /// CustomGameDataLoader before the scenario json is parsed.</item>
-    /// <item><see cref="OperatorBadge"/>: the badge artwork the scenario awards.</item>
-    /// <item><see cref="RandomGoalHook"/>: a harder crystal random goal line (ROS1), active only
-    /// inside this scenario.</item>
-    /// </list>
-    /// <para>
+    /// - <see cref="CodexEntries"/>: new Vortex LTD codex pages, injected into GameData through
+    ///   CustomGameDataLoader before the scenario json is parsed.
+    /// - <see cref="OperatorBadge"/>: the badge artwork the scenario awards.
+    /// - <see cref="RandomGoalHook"/>: both random goal lines (ROS0 stacking, ROS1 crystallise and swap),
+    ///   active only inside this scenario.
+    ///
     /// Do not rename this class. CustomGameDataLoader resolves "#include:UnsignedDirectiveMod@path"
     /// in the scenario json by looking up the <see cref="IMod"/> type by its short name.
-    /// </para>
-    /// </remarks>
     public class UnsignedDirectiveMod : IMod
     {
         internal static ILogger Logger { get; private set; } = null!;
         public static string ModName => "Unsigned Directive";
 
-        /// <summary>ScenarioData.UniqueId of scenarios/unsigned-directive.json.</summary>
+        /// ScenarioData.UniqueId of scenarios/unsigned-directive.json.
         public const string ScenarioId = "unsigned-directive";
 
         private static readonly ModLogger Log = ModLogger.Root;
@@ -51,18 +45,15 @@ namespace UnsignedDirective
 
             // the registrar freezes once GameData is built, so this has to happen in the constructor.
             // the callback itself runs later, when the game builds GameData.
-            OperatorBadge badge = Track("badge sprite", new OperatorBadge());
+            var badge = Track("badge sprite", new OperatorBadge());
             CustomGameDataRegistrar.Register(helper =>
             {
                 CodexEntries.RegisterAll(helper);
                 badge.Register(helper);
             });
 
-            RandomGoalHook? randomGoalHook = RandomGoalHook.TryCreate();
-            if (randomGoalHook != null)
-            {
-                Track("random goal hook", randomGoalHook);
-            }
+            var randomGoalHook = RandomGoalHook.TryCreate();
+            if (randomGoalHook != null) Track("random goal hook", randomGoalHook);
 
             // the game never calls IMod.Dispose on quit. without this, the hook and the
             // HideAndDontSave sprite outlive Unity's shutdown and the game freezes on exit.
@@ -82,30 +73,23 @@ namespace UnsignedDirective
             Shutdown("quit");
         }
 
-        /// <summary>
         /// Register something that must be released on shutdown.
-        /// </summary>
         private T Track<T>(string name, T resource) where T : IDisposable
         {
             _resources.Add((name, resource));
             return resource;
         }
 
-        /// <summary>
         /// Release everything in reverse order of creation. Each step is logged before it runs,
         /// so if shutdown ever hangs again the last "shutdown:" line in Player.log names the culprit.
-        /// </summary>
         private void Shutdown(string reason)
         {
-            if (_isShutDown)
-            {
-                return;
-            }
+            if (_isShutDown) return;
             _isShutDown = true;
 
-            for (int i = _resources.Count - 1; i >= 0; i--)
+            for (var i = _resources.Count - 1; i >= 0; i--)
             {
-                (string name, IDisposable resource) = _resources[i];
+                var (name, resource) = _resources[i];
                 Log.Info($"shutdown ({reason}): releasing {name}");
                 try
                 {

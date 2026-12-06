@@ -2,51 +2,32 @@ using CustomGameDataLoader;
 
 namespace UnsignedDirective.Codex
 {
-    /// <summary>
-    /// The Vortex LTD codex pages this mod adds.
-    /// </summary>
-    /// <remarks>
-    /// The ids are what scenarios/unsigned-directive.json references in its WikiConfiguration.
-    /// All copy lives in translations.json; see <see cref="CodexPage"/> for the key convention.
-    /// <para>
-    /// To add a page: add an id constant, add a line to <see cref="Pages"/>, write its keys in
-    /// translations.json, and reference the id from the scenario's WikiConfiguration.
-    /// </para>
-    /// </remarks>
     internal static class CodexEntries
     {
-        public const string UnscheduledContinuation = "WKVortexLTD_UnscheduledContinuation";
-        public const string IterationNotes = "WKVortexLTD_IterationNotes";
-        public const string InvestorsNotes = "WKVortexLTD_InvestorsNotes";
-        public const string PuzzlezInitiative = "WKVortexLTD_PuzzlezInitiative";
-        public const string ResearchFunding = "WKVortexLTD_ResearchFunding";
-        public const string SentimentAnalysis = "WKVortexLTD_SentimentAnalysis";
+        private const string Prefix = "WKVortexLTD_";
 
         private static readonly ModLogger Log = ModLogger.For("codex");
 
+        // Order here = order in the codex. Add/remove/reorder lines freely.
         private static readonly CodexPage[] Pages =
         {
-            // the scenario intro, pointed at by ResearchConfig.IntroductionWikiEntryId.
-            // registered as its own entry so the vanilla Hexagonal welcome page stays untouched.
-            CodexPage.Plain(UnscheduledContinuation, paragraphs: 3),
-
-            CodexPage.Memo(IterationNotes, paragraphs: 5),
-            CodexPage.Memo(InvestorsNotes, paragraphs: 3),
-            CodexPage.Memo(PuzzlezInitiative, paragraphs: 6),
-            CodexPage.Memo(ResearchFunding, paragraphs: 5),
-            CodexPage.Memo(SentimentAnalysis, paragraphs: 6),
+            Plain("UnscheduledContinuation", paragraphs: 3), // Intro
+            Memo("IterationNotes",           paragraphs: 5),
+            Memo("InvestorsNotes",           paragraphs: 3),
+            Memo("PuzzlezInitiative",        paragraphs: 6),
+            Memo("ResearchFunding",          paragraphs: 5),
+            Memo("SentimentAnalysis",        paragraphs: 6),
         };
 
-        public static int Count => Pages.Length;
+        private static CodexPage Plain(string id, int paragraphs) => CodexPage.Plain(Prefix + id, paragraphs);
+        private static CodexPage Memo(string id, int paragraphs)  => CodexPage.Memo(Prefix + id, paragraphs);
 
         public static void RegisterAll(CustomGameDataRegistrar.IGameDataHelper helper)
         {
-            foreach (CodexPage page in Pages)
-            {
+            foreach (var page in Pages)
                 page.Register(helper);
-            }
 
-            Log.Info($"Registered {Count} codex entries.");
+            Log.Info($"Registered {Pages.Length} codex entries.");
         }
     }
 }

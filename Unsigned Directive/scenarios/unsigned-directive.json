@@ -2228,6 +2228,110 @@
               ]
             }
           ]
+        },
+        {
+          "Title": "Verity Claw Hybrids",
+          "RequiredUpgradeIds": [
+            "CBFluids_Mixer"
+          ],
+          "RequiredMechanicIds": [],
+          "SideQuests": [
+            {
+              "Id": "SG_Mixing_3_1",
+              "Rewards": [
+                {
+                  "$type": "ResearchPointsReward",
+                  "Amount": 20
+                },
+                {
+                  "$type": "ChunkLimitReward",
+                  "Amount": 1000
+                }
+              ],
+              "Costs": [
+                {
+                  "Shape": "P-P-----P---:HrHrHrHrcrHr:P-------P-P-:--HkckckHk--:--HrcrcrHr--",
+                  "Amount": 2000
+                }
+              ]
+            },
+            {
+              "Id": "SG_Mixing_3_2",
+              "Rewards": [
+                {
+                  "$type": "ResearchPointsReward",
+                  "Amount": 20
+                },
+                {
+                  "$type": "ChunkLimitReward",
+                  "Amount": 1000
+                }
+              ],
+              "Costs": [
+                {
+                  "Shape": "P-P-----P---:HyHyHyHycyHy:P-------P-P-:--HkckckHk--:--HycycyHy--",
+                  "Amount": 2000
+                }
+              ]
+            },
+            {
+              "Id": "SG_Mixing_3_3",
+              "Rewards": [
+                {
+                  "$type": "ResearchPointsReward",
+                  "Amount": 20
+                },
+                {
+                  "$type": "ChunkLimitReward",
+                  "Amount": 1000
+                }
+              ],
+              "Costs": [
+                {
+                  "Shape": "P-P-----P---:HgHgHgHgcgHg:P-------P-P-:--HkckckHk--:--HgcgcgHg--",
+                  "Amount": 2000
+                }
+              ]
+            },
+            {
+              "Id": "SG_Mixing_3_4",
+              "Rewards": [
+                {
+                  "$type": "ResearchPointsReward",
+                  "Amount": 20
+                },
+                {
+                  "$type": "ChunkLimitReward",
+                  "Amount": 1000
+                }
+              ],
+              "Costs": [
+                {
+                  "Shape": "P-P-----P---:HbHbHbHbcbHb:P-------P-P-:--HkckckHk--:--HbcbcbHb--",
+                  "Amount": 2000
+                }
+              ]
+            },
+            {
+              "Id": "SG_Mixing_3_5",
+              "Rewards": [
+                {
+                  "$type": "ResearchPointsReward",
+                  "Amount": 20
+                },
+                {
+                  "$type": "ChunkLimitReward",
+                  "Amount": 1000
+                }
+              ],
+              "Costs": [
+                {
+                  "Shape": "P-P-----P---:HmHmHmHmcmHm:P-------P-P-:--HkckckHk--:--HmcmcmHm--",
+                  "Amount": 2000
+                }
+              ]
+            }
+          ]
         }
       ]
     },
