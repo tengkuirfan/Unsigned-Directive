@@ -7,7 +7,7 @@ Unsigned Directive is a mod for Shapez 2 that adds a whole new scenario with the
 3. **Introducing: Claws and Hybrids.** To compensate one of the radical progression changes, this mod introduces you to the shape you typically see in True MAM testing boards. Something definitely the game never asks you to make if that caught your interest.
 4. **Renewed ROS Generation.** Both Random Operator Shapes (ROS) are renewed so making standalone pins AND swapping operations useful.
 
-The repository contains the source code of the mod. The mod's source code demonstrates how to **add additional Vortex Limited Codex Entries** and **modify existing Random Operator Shape algorithm** without making changes to the existing scenarios.
+The repository contains the source code of the mod. The mod's source code demonstrates how to **add custom Vortex Limited Codex Entries** and **modify existing Random Operator Shape algorithm** without making changes to the existing scenarios.
 
 ## Building from Source
 
