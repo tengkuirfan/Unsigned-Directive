@@ -1,69 +1,61 @@
 # Unsigned Directive
+Unsigned Directive is a mod for Shapez 2 that adds a whole new scenario with the same name: 6 corners, 5 layers. Everything you would expect from Harder Hexagonal scenario. This scenario is for those who found both Insane and Hexagonal not hard enough.
 
-No secrets are kept forever...
+## Features
+1. **Additional Codex Entries.** Included in this mod are 6 new codex entries exclusive to this scenario, each uncovering what you definitely should not know about Vortex Limited. 
+2. **Radical Progression Changes.** 3rd Space Layer is available from the start and you get to play with Crystals before Mixers milestones, the progression has been shuffled.
+3. **Introducing: Claws and Hybrids.** To compensate one of the radical progression changes, this mod introduces you to the shape you typically see in True MAM testing boards. Something definitely the game never asks you to make if that caught your interest.
+4. **Renewed ROS Generation.** Both Random Operator Shapes (ROS) are renewed so making standalone pins AND swapping operations useful.
 
-[A scenario mod](https://steamcommunity.com/sharedfiles/filedetails/?id=3802540312) for Shapez 2 by NLuziaf
+The repository contains the source code of the mod. The mod's source code demonstrates how to **add additional Vortex Limited Codex Entries** and **modify existing Random Operator Shape algorithm** without making changes to the existing scenarios.
 
-## Layout
+## Building from Source
 
+This mod is built like any other shapez 2 C# mod. If this is your first time, start with the official resources from tobspr Games. It covers the IDE, environment and project setup in more detail than this README:
+- [shapez 2 Modding Documentation](https://tobspr-games.notion.site/shapez2-modding-documentation)
+- [tobspr-games/shapez2-mod-samples](https://github.com/tobspr-games/shapez2-mod-samples) Repository
+
+### Requirements
+- **shapez 2** on Steam
+- **.NET SDK 6 or newer**, plus Visual Studio, JetBrains Rider or any code editor of choice
+- The shapez 2 modding environment variables, set up as described in the [official samples](https://github.com/tobspr-games/shapez2-mod-samples):
+
+  | Variable | Points to |
+  |---|---|
+  | `SPZ2_PATH` | The game's managed assemblies folder: `...\shapez 2\shapez 2_Data\Managed` |
+  | `SPZ2_PERSISTENT` | Unity's `Application.persistentDataPath`, the folder that contains `mods` |
+
+- These Steam Workshop mods. This project also compiles against their DLLs:
+  - [Custom GameData Loader](https://steamcommunity.com/sharedfiles/filedetails/?id=3736810197): injects the codex entries
+  - [MonoMod.RuntimeDetour](https://steamcommunity.com/sharedfiles/filedetails/?id=3542712030): hooks the ROS generator
+
+### 1. Get the source
 ```
-Unsigned Directive\                  solution root
-├── Unsigned Directive.sln
-├── Directory.Build.props            finds shapez 2 / workshop DLLs when env vars are missing
-└── Unsigned Directive\              the mod (assembly + mods folder name: UnsignedDirective)
-    ├── UnsignedDirectiveMod.cs      IMod entry point: wires everything up, tears it down on quit
-    ├── ModLogger.cs                 "Unsigned Directive [tag]: ..." log lines
-    ├── Codex\                       Vortex LTD codex pages (text lives in translations.json)
-    ├── Badge\                       operator badge artwork
-    ├── RandomGoals\                 harder crystal random goal line (ROS1)
-    ├── Utils\                       mod-folder file lookup, PNG -> sprite loading
-    ├── manifest.json
-    ├── translations.json
-    ├── scenarios\                   scenario data (copied next to the DLL)
-    ├── scenario-presets\
-    └── images\
+git clone https://github.com/YOUR-NAME/unsigned-directive.git
+cd unsigned-directive
 ```
 
-C# folders are PascalCase and match their namespace (`UnsignedDirective.Codex`, ...).
-The lowercase folders are runtime data. The game and the code look them up by exact path,
-so don't rename them.
+### 2. Check your environment
+On Windows, the game sets `SPZ2_PATH` and `SPZ2_PERSISTENT` when you play it, so launch shapez 2 once and then restart your terminal or IDE. You can also set them yourself:
+```
+setx SPZ2_PATH "C:\Program Files (x86)\Steam\steamapps\common\shapez 2\shapez 2_Data\Managed"
+setx SPZ2_PERSISTENT "%USERPROFILE%\AppData\LocalLow\tobspr Games\shapez 2"
+```
+If your IDE was opened before the variables existed, `Directory.Build.props` fills them in by checking common Steam library locations. You can add your own library to its `_SteamApps` list.
 
-## Building
+### 3. Build
+**Close shapez 2 first.** The game locks the mod DLL while it's running.
+```
+dotnet build -c Release
+```
+The output goes straight into `%SPZ2_PERSISTENT%\mods\UnsignedDirective`. The DLL is copied together with `manifest.json`, `translations.json`, the scenario and preset files, and the images. Start the game and **Unsigned Directive** appears in the scenario list.
 
-1. Launch shapez 2 once with the launch option `--set-modding-env-vars` (Steam → shapez 2 →
-   Properties → Launch Options). This sets `SPZ2_PATH`, `SPZ2_PERSISTENT` and `SPZ2_SHIFTER`.
-   Restart Rider afterwards. If Rider still doesn't see them, `Directory.Build.props` probes
-   the usual Steam libraries.
-2. Subscribe to the dependencies on the Workshop: Custom GameData Loader (3736810197),
-   MonoMod.RuntimeDetour (3542712030), Shapez Shifter (3542611357).
-3. Build. Output goes straight into `%SPZ2_PERSISTENT%\mods\UnsignedDirective`, with the DLL
-   and data side by side. If something is missing, the `CheckModdingEnvironment` target fails
-   early and names it.
+### Troubleshooting
+The build prints the paths it resolved (`SPZ2_PATH`, `SPZ2_PERSISTENT`, `CGDL`, `MonoMod`) before compiling. If one is missing, it stops with a message saying which one.
 
-## Conventions
-
-- **Every subsystem logs through `ModLogger.For("tag")`.** Use `Error` for anything the
-  player would notice (a missing image, an unhookable method).
-- **Everything put into the engine gets `Track`ed** in `UnsignedDirectiveMod` and must be
-  `IDisposable`. The game never calls `IMod.Dispose` on quit, so the mod releases its tracked
-  resources on `Application.quitting`. Skipping this is what used to freeze the game on exit.
-- **Game internals are only touched in `RandomGoals/GeneratorInternals.cs`.** If a game update
-  renames something, the log lists exactly what's missing and the goal line falls back to vanilla.
-- **Don't reorder rng calls in `RandomGoals/`.** Goals are seeded per save and level, so a
-  changed call order changes the goals of existing saves.
-- **Don't rename `UnsignedDirectiveMod`.** CustomGameDataLoader resolves
-  `#include:UnsignedDirectiveMod@path` in the scenario json by that class name. Use it to split
-  the scenario file.
-
-## Recipes
-
-**Add a codex page.** Add an id constant and a `CodexPage.Memo(id, paragraphs: N)` line in
-`Codex/CodexEntries.cs`. Write `wiki.<id>.title/.header/.status/.text-1..N/.note` in
-`translations.json`. Reference the id from the scenario's `WikiConfiguration`.
-
-**Add an image.** Drop the PNG in `images\`. Then load it with `ModFiles.Find` +
-`SpriteLoader.LoadPng` inside the `CustomGameDataRegistrar.Register` callback, register it
-with the helper, and `Track` the owner so it gets destroyed on quit (see `Badge/OperatorBadge.cs`).
-
-**Translation markup.** Only whitelisted tags parse (`<b>`, `<info>`, `<gl>`, `<gll>`,
-`<link>`, `<hotkey>`, `<unit>`, `<icon>`, ...). An unknown tag aborts mod loading.
+| Error | Fix |
+|---|---|
+| `SPZGameAssembly.dll is not in it` | `SPZ2_PATH` points at the game root. Add `\shapez 2_Data\Managed` to the end. |
+| `CustomGameDataLoader.dll not found` | Subscribe to Custom GameData Loader, or run `dotnet build -c Release -p:CustomGameDataLoaderPath="C:\path\to\CustomGameDataLoader.dll"` |
+| `MonoMod.RuntimeDetour.dll not found` | Subscribe to MonoMod.RuntimeDetour, or set `SPZ2_MONODETOUR` to the DLL's full path. |
+| Anything else | Check that one of the [official mod samples](https://github.com/tobspr-games/shapez2-mod-samples) builds. If it doesn't, the problem is your modding environment rather than this project. |
