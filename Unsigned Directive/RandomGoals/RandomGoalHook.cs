@@ -41,10 +41,7 @@ namespace UnsignedDirective.RandomGoals
             }
         }
 
-        public void Dispose()
-        {
-            _hook.Dispose();
-        }
+        public void Dispose() => _hook.Dispose();
 
         private ShapeId Detour(Func<RandomResearchShapeGenerator, int, ShapeId> orig, RandomResearchShapeGenerator self,
             int level)

@@ -65,15 +65,11 @@ namespace UnsignedDirective.RandomGoals
                 (Dictionary<int, MapShapeGenerationType[]>)MapGenerationCacheField.GetValue(generator));
         }
 
-        public static char CrystalCode(ShapeOperationCrystallize crystallize)
-        {
-            return (CrystalPartField?.GetValue(crystallize) as IShapeSubPart)?.Code ?? 'c';
-        }
+        public static char CrystalCode(ShapeOperationCrystallize crystallize) =>
+            (CrystalPartField?.GetValue(crystallize) as IShapeSubPart)?.Code ?? 'c';
 
-        public static char PinCode(ShapeOperationCrystallize crystallize)
-        {
-            return (PinPartField?.GetValue(crystallize) as IShapeSubPart)?.Code ?? 'P';
-        }
+        public static char PinCode(ShapeOperationCrystallize crystallize) =>
+            (PinPartField?.GetValue(crystallize) as IShapeSubPart)?.Code ?? 'P';
 
         private static FieldInfo Required<TOwner>(string name)
         {
