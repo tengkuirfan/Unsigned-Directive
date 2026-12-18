@@ -1,0 +1,36 @@
+# ---------------------------------------------------------------------------
+# Build output
+# ---------------------------------------------------------------------------
+# The mod DLL is written straight into the game's mods folder (see OutputPath
+# in Unsigned Directive.csproj), so nothing under bin/ or obj/ is worth keeping.
+**/bin/
+**/obj/
+
+# ---------------------------------------------------------------------------
+# IDE and per-user state
+# ---------------------------------------------------------------------------
+.idea/
+.vs/
+.vscode/
+
+# *.user covers Unsigned Directive.sln.DotSettings.user and *.csproj.user
+*.user
+*.suo
+*.userprefs
+*.DotSettings.user
+
+# ---------------------------------------------------------------------------
+# Local secrets / environment
+# ---------------------------------------------------------------------------
+# shapez 2 beta branch passwords - never commit these
+SHAPEZ2_BRANCH_PASSWORDS.json
+*.local.props
+.env
+
+# ---------------------------------------------------------------------------
+# OS cruft
+# ---------------------------------------------------------------------------
+Thumbs.db
+ehthumbs.db
+desktop.ini
+.DS_Store
